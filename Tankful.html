@@ -1,0 +1,1134 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Tankful</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap">
+<style>
+/* Layout: mobile-first app shell — greeting, a deep night-blue "instrument" hero whose glow takes the active vehicle's fuel colour, light cards below, floating pill nav with a raised pump button. Desktop widens to two columns with nav in the header. */
+:root{
+  --bg:#f1f3f9; --surface:#ffffff; --surface-2:#eef1f7; --ink:#0f1626; --muted:#626d84; --line:#e2e6ef;
+  --night:#0e1528; --night-2:#18223d; --odo:#0e1528; --on-night:#f3f6ff; --on-night-muted:#9aa6c4;
+  --good:#0f9d63; --good-soft:#dcf5ea; --bad:#d9364f; --bad-soft:#fde4e8; --warn:#b5640a;
+  --petrol:#f25a24; --diesel:#2f6bff; --cng:#10a46b; --lpg:#8b4dff; --ev:#0aa5c2;
+  --g1:#f25a24; --g2:#ffae2b; --acc:#f25a24; --acc-ink:#ffffff;
+  --acc-soft:color-mix(in srgb,var(--acc) 12%,var(--surface));
+  --shadow:0 1px 2px rgba(15,22,38,.05),0 8px 24px -6px rgba(15,22,38,.10);
+  --shadow-lg:0 20px 50px -12px rgba(15,22,38,.35);
+  --f-display:"Bricolage Grotesque","Plus Jakarta Sans",system-ui,sans-serif;
+  --f-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --r:22px; --nav-h:76px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#080c17; --surface:#111829; --surface-2:#18213a; --ink:#edf1fb; --muted:#8f9bb8; --line:#222c47;
+  --night:#121b33; --night-2:#1c2847; --odo:#2a3863;
+  --good:#38d391; --good-soft:#0f2e22; --bad:#ff6b81; --bad-soft:#3a1720; --warn:#f6b55a;
+  --petrol:#ff7a45; --diesel:#5b8cff; --cng:#2fd08e; --lpg:#a77bff; --ev:#2cc8e2;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 30px -8px rgba(0,0,0,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#080c17; --surface:#111829; --surface-2:#18213a; --ink:#edf1fb; --muted:#8f9bb8; --line:#222c47;
+  --night:#121b33; --night-2:#1c2847; --odo:#2a3863;
+  --good:#38d391; --good-soft:#0f2e22; --bad:#ff6b81; --bad-soft:#3a1720; --warn:#f6b55a;
+  --petrol:#ff7a45; --diesel:#5b8cff; --cng:#2fd08e; --lpg:#a77bff; --ev:#2cc8e2;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 30px -8px rgba(0,0,0,.5); color-scheme:dark}
+
+*{box-sizing:border-box}
+html{transition:none}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;transition:transform .12s ease,background .15s,box-shadow .15s}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px;border-radius:10px}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.02em}
+
+.shell{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(var(--nav-h) + 60px + env(safe-area-inset-bottom,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-block:12px 10px;display:flex;flex-direction:column;gap:10px;margin:0 -4px;padding-inline:4px}
+.top-row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:-.04em}
+.brand svg{width:32px;height:32px;filter:drop-shadow(0 4px 10px color-mix(in srgb,var(--acc) 40%,transparent))}
+.sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap;background:var(--surface);padding:5px 10px;border-radius:999px;box-shadow:var(--shadow);font-weight:600}
+.sync i{width:7px;height:7px;border-radius:50%;background:var(--good);display:inline-block;box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 25%,transparent)}
+.sync.local i{background:#f2a33a;box-shadow:0 0 0 3px rgba(242,163,58,.25)}
+.sync.loading i{background:var(--muted)}
+nav.desk{display:none;gap:4px;background:var(--surface);padding:5px;border-radius:14px;box-shadow:var(--shadow)}
+nav.desk a{padding:7px 16px;border-radius:10px;text-decoration:none;color:var(--muted);font-weight:700;font-size:14px;transition:background .15s,color .15s}
+nav.desk a:hover{color:var(--ink)}
+nav.desk a.on{background:var(--night);color:var(--on-night)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:7px;border:0;background:var(--surface);box-shadow:var(--shadow);border-radius:999px;padding:7px 14px 7px 10px;font-weight:700;font-size:13px;white-space:nowrap;color:var(--muted)}
+.chip.on{color:#fff;background:linear-gradient(135deg,var(--cg1,var(--night)),var(--cg2,var(--night-2)));box-shadow:0 6px 16px -4px color-mix(in srgb,var(--cg1,var(--night)) 55%,transparent)}
+.chip.on .dot{background:#fff!important}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.chip.add{box-shadow:none;border:1.5px dashed var(--line);background:none;padding-left:13px}
+
+main{display:flex;flex-direction:column;gap:16px;padding-top:6px}
+.greet{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:4px 2px 0}
+.greet h1{font-size:28px;font-weight:800;line-height:1.05}
+.greet .eyebrow{margin-bottom:4px}
+.card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.card-h h2{font-size:17px;font-weight:700}
+.link{background:none;border:0;color:var(--acc);font-weight:800;font-size:13px;padding:4px;text-decoration:none}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:800;color:var(--muted)}
+.muted{color:var(--muted)}
+.grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+
+/* Hero — the instrument panel */
+.hero{position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:center;background:var(--night);color:var(--on-night);border-radius:28px;box-shadow:var(--shadow-lg);padding:20px 18px 18px}
+.hero::before{content:"";position:absolute;z-index:-1;width:420px;height:420px;right:-160px;top:-200px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--g2) 55%,transparent),transparent 65%);opacity:.55}
+.hero::after{content:"";position:absolute;z-index:-1;width:360px;height:360px;left:-170px;bottom:-220px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--g1) 60%,transparent),transparent 65%);opacity:.45}
+.hero .eyebrow{color:var(--on-night-muted)}
+.hero-gauge{position:relative;max-width:310px;width:100%;margin:0 auto}
+.hero-gauge svg{width:100%;height:auto;display:block;overflow:visible}
+.hero-read{position:absolute;left:0;right:0;bottom:4px;text-align:center}
+.hero-read .big{font-family:var(--f-display);font-weight:800;font-size:56px;line-height:.95;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.hero-read .unit{font-size:14px;font-weight:700;color:var(--on-night-muted);margin-left:5px}
+.hero-side{display:flex;flex-direction:column;gap:14px}
+.hero-msg{font-size:15px;color:color-mix(in srgb,var(--on-night) 88%,transparent);margin:0}
+.hero-msg b{font-family:var(--f-mono);color:var(--on-night)}
+.h-good{color:#5ef0a6;font-weight:800}
+.h-bad{color:#ff8fa0;font-weight:800}
+.hero-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hero-meta div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:10px 12px;min-width:0}
+.hero-meta b{display:block;font-family:var(--f-mono);font-size:18px;color:var(--on-night)}
+.hero-meta span{font-size:10.5px;color:var(--on-night-muted);font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.hero-meta .latest b{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.g-sweep{stroke-dasharray:var(--fv) 1}
+.anim .g-sweep{animation:sweep 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sweep{from{stroke-dasharray:0 1}}
+
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:14px;display:flex;flex-direction:column;gap:4px;min-width:0;position:relative}
+.t-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc);margin-bottom:6px}
+.t-ic svg{width:18px;height:18px}
+.tile .v{font-family:var(--f-mono);font-weight:700;font-size:21px;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .v small{font-size:12px;color:var(--muted);font-weight:600;margin-left:3px;letter-spacing:0}
+.tile .s{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.delta{font-weight:800;font-size:11.5px;padding:2px 7px;border-radius:999px}
+.delta.up{background:var(--bad-soft);color:var(--bad)}
+.delta.down{background:var(--good-soft);color:var(--good)}
+.delta.up.goodup{background:var(--good-soft);color:var(--good)}
+.delta.down.goodup{background:var(--bad-soft);color:var(--bad)}
+.delta.flat{background:var(--surface-2);color:var(--muted)}
+.odo{display:inline-flex;gap:2px}
+.odo span{background:var(--odo);color:var(--on-night);font-family:var(--f-mono);font-weight:700;font-size:16px;width:17px;text-align:center;border-radius:5px;line-height:26px;box-shadow:inset 0 -6px 8px -6px rgba(0,0,0,.6)}
+.odo span:nth-last-child(2){background:linear-gradient(180deg,var(--g1),var(--g2));color:#fff}
+.odo span.k{background:none;color:var(--muted);width:auto;font-size:12px;margin-left:4px;box-shadow:none}
+
+/* Fill rows */
+.rows{display:flex;flex-direction:column}
+.fill-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 6px;margin:0 -6px;width:calc(100% + 12px);border-radius:0}
+.rows .fill-row:first-child{border-top:0}
+.fill-row:hover{background:var(--surface-2);border-radius:14px;border-color:transparent}
+.fill-row:hover+.fill-row{border-color:transparent}
+.fill-row:active{transform:scale(.99)}
+.fr-date{text-align:center;background:var(--surface-2);border-radius:14px;padding:6px 0;line-height:1.1}
+.fr-date b{display:block;font-family:var(--f-display);font-weight:800;font-size:18px}
+.fr-date span{font-size:10px;text-transform:uppercase;font-weight:800;color:var(--muted);letter-spacing:.08em}
+.fr-title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:7px}
+.fr-sub{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.fr-amt{font-family:var(--f-mono);font-weight:700;letter-spacing:-.03em}
+.badge{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap;font-family:var(--f-mono)}
+.badge.good{background:var(--good-soft);color:var(--good)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)}
+.badge.mid{background:var(--acc-soft);color:var(--acc)}
+.fuel-pill{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:7px;color:#fff;flex:none}
+
+.month-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:16px 0 6px;margin-top:2px}
+.month-h h3{font-size:17px}
+.month-h span{font-size:12.5px;color:var(--muted);font-weight:700}
+.search{display:flex;gap:8px;align-items:center;background:var(--surface);box-shadow:var(--shadow);border-radius:16px;padding:0 14px}
+.search input{border:0;background:none;outline:none;padding:13px 0;flex:1;min-width:0}
+.seg{display:flex;background:var(--surface);box-shadow:var(--shadow);border-radius:16px;padding:5px;gap:3px;overflow-x:auto;scrollbar-width:none}
+.seg button{flex:1;border:0;background:none;padding:9px 12px;border-radius:12px;font-weight:700;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--night);color:var(--on-night)}
+.sheet .seg{box-shadow:none;background:var(--surface-2)}
+.sheet .seg button.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff}
+
+/* Reports */
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stepper button{width:40px;height:40px;border-radius:14px;border:0;background:var(--surface-2);font-size:20px;font-weight:700;display:grid;place-items:center}
+.stepper button:disabled{opacity:.3;cursor:default}
+.stepper h2{font-size:21px;text-align:center}
+.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.stat{background:var(--surface-2);border-radius:16px;padding:12px 14px;min-width:0}
+.stat:first-child{background:var(--night);color:var(--on-night)}
+.stat:first-child .l{color:var(--on-night-muted)}
+.stat .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--muted)}
+.stat .v{font-family:var(--f-mono);font-weight:700;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.03em}
+.stat .v small{font-size:11.5px;color:var(--muted);margin-left:2px}
+.chart{width:100%;overflow:hidden}
+.chart svg{width:100%;height:auto;display:block}
+.chart .bar{fill:url(#barg);opacity:.5;transition:opacity .15s}
+.chart .bar.sel,.chart .bar.solid{opacity:1}
+.chart g.hit{cursor:pointer}
+.chart g.hit:hover .bar{opacity:1}
+.chart .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
+.chart .tick{fill:var(--muted);font-family:var(--f-mono);font-size:11px}
+.chart .tick.r{fill:var(--ink);opacity:.7}
+.chart .xl{fill:var(--muted);font-size:11px;font-family:var(--f-body);font-weight:700}
+.chart .ml{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .md{fill:var(--surface);stroke:var(--ink);stroke-width:2.5}
+.chart .pl{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round}
+.chart .pa{fill:url(#areag)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-weight:700;margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lg-bar{background:linear-gradient(180deg,var(--g2),var(--g1))}
+.lg-line{background:var(--ink);border-radius:50%!important}
+.tbl-wrap{overflow-x:auto;margin:0 -4px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:560px}
+th,td{padding:10px 8px;text-align:right;white-space:nowrap}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:800;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{border-bottom:1px solid var(--line);font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+td:first-child{font-family:var(--f-body);font-weight:700}
+tr.sel td{background:var(--acc-soft)}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--surface-2)}
+
+/* Garage */
+.veh{display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.veh-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.veh-name{font-family:var(--f-display);font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.veh-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.veh-stats div{background:var(--surface-2);border-radius:14px;padding:9px 11px;min-width:0}
+.veh-stats b{display:block;font-family:var(--f-mono);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.veh-stats span{font-size:11px;color:var(--muted);font-weight:700}
+.btn{border:0;background:var(--surface-2);border-radius:14px;padding:11px 18px;font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;box-shadow:0 10px 24px -8px color-mix(in srgb,var(--g1) 70%,transparent);text-shadow:0 1px 2px rgba(0,0,0,.15)}
+.btn.danger{color:var(--bad);background:var(--bad-soft)}
+.btn.danger.armed{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.block{width:100%}
+.btn.sm{padding:8px 14px;font-size:13px;border-radius:12px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.data-list{display:flex;flex-direction:column;gap:14px}
+.data-item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.data-item p{margin:0;font-size:13px;color:var(--muted);max-width:52ch}
+.data-item b{display:block;font-size:14.5px}
+
+/* Empty / onboarding */
+.empty{text-align:center;padding:34px 20px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.empty svg{width:64px;height:64px;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));padding:14px;border-radius:22px;box-shadow:0 14px 30px -10px color-mix(in srgb,var(--g1) 70%,transparent)}
+.empty h2{font-size:24px}
+.empty p{margin:0;color:var(--muted);max-width:42ch}
+.onb{display:flex;flex-direction:column;gap:16px}
+.onb-hero{background:var(--night);color:var(--on-night);margin:-18px -18px 0;padding:26px 20px 22px;border-radius:var(--r) var(--r) 0 0;position:relative;overflow:hidden;isolation:isolate}
+.onb-hero::after{content:"";position:absolute;z-index:-1;width:380px;height:380px;right:-150px;top:-170px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--g2) 60%,transparent),transparent 65%);opacity:.6}
+.onb-hero .eyebrow{color:var(--on-night-muted)}
+.onb-hero p{color:var(--on-night-muted)!important}
+.onb h1{font-size:30px;font-weight:800;line-height:1.08}
+.fuel-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.fuel-pick button{border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 6px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px}
+.fuel-pick button span{font-size:11px;color:var(--muted);font-weight:600}
+.fuel-pick button.on{border-color:var(--fc);box-shadow:inset 0 0 0 1.5px var(--fc),0 8px 20px -10px var(--fc);background:color-mix(in srgb,var(--fc) 10%,var(--surface))}
+.fuel-pick button i{width:14px;height:14px;border-radius:50%;background:var(--fc);box-shadow:0 0 0 4px color-mix(in srgb,var(--fc) 20%,transparent)}
+
+/* Floating nav + pump button */
+nav.tabs{position:fixed;z-index:25;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));height:64px;background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:24px;box-shadow:0 14px 40px -10px rgba(10,18,40,.3);display:grid;grid-template-columns:repeat(5,1fr);padding:0 6px}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--muted);font-size:10.5px;font-weight:800;position:relative}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a.on{color:var(--ink)}
+nav.tabs a.on::after{content:"";position:absolute;bottom:7px;width:5px;height:5px;border-radius:50%;background:linear-gradient(90deg,var(--g1),var(--g2))}
+nav.tabs a.on span{opacity:0}
+nav.tabs .gap{pointer-events:none}
+.fab{position:fixed;z-index:26;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 28px);width:62px;height:62px;border-radius:22px;border:0;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 12px 28px -6px color-mix(in srgb,var(--g1) 75%,transparent),0 0 0 6px var(--bg);display:grid;place-items:center}
+.fab:active{transform:translateX(-50%) scale(.92)}
+.fab svg{width:30px;height:30px}
+.fab .lbl{display:none}
+
+/* Sheet */
+.backdrop{position:fixed;inset:0;z-index:40;background:rgba(5,10,24,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease}
+.sheet{background:var(--surface);width:100%;max-width:560px;max-height:calc(100% - env(safe-area-inset-top,0px) - 24px);overflow-y:auto;border-radius:28px 28px 0 0;padding:8px max(18px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));animation:up .3s cubic-bezier(.2,.9,.25,1)}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 12px}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.sheet-h h2{font-size:23px;font-weight:800}
+.x{width:38px;height:38px;border-radius:13px;border:0;background:var(--surface-2);font-size:17px;display:grid;place-items:center}
+.form{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label,.field .lab{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.inp{display:flex;align-items:center;border:1.5px solid transparent;border-radius:16px;background:var(--surface-2);padding:0 14px;gap:6px;transition:border-color .15s,box-shadow .15s}
+.inp:focus-within{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 15%,transparent);background:var(--surface)}
+.inp input,.inp select,.inp textarea{border:0;background:none;outline:none;padding:12px 0;flex:1;min-width:0;font-size:16px}
+.inp input.mono{font-family:var(--f-mono);font-weight:700}
+.inp .pre,.inp .suf{color:var(--muted);font-weight:800;font-size:14px;white-space:nowrap}
+.inp.calc{border:1.5px dashed var(--line);background:var(--surface)}
+.inp.meter{background:var(--night);color:var(--on-night)}
+.inp.meter input{font-size:24px;letter-spacing:.08em;padding:10px 0}
+.inp.meter input::placeholder{color:rgba(255,255,255,.28)}
+.inp.meter .suf{color:var(--on-night-muted)}
+.inp.meter:focus-within{background:var(--night)}
+.inp.big input{font-size:24px;padding:10px 0}
+.auto{font-size:10px;background:var(--acc-soft);color:var(--acc);padding:1px 7px;border-radius:6px;letter-spacing:.04em}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hint{font-size:12px;color:var(--muted)}
+.warn{font-size:12.5px;color:var(--warn);font-weight:700}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;background:var(--surface-2);border-radius:16px;cursor:pointer}
+.toggle b{display:block;font-size:14px}
+.toggle span{font-size:12px;color:var(--muted)}
+.switch{position:relative;width:46px;height:28px;flex:none}
+.switch input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.switch i{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:background .15s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
+.switch input:checked+i{background:linear-gradient(135deg,var(--g1),var(--g2))}
+.switch input:checked+i::after{transform:translateX(18px)}
+.switch input:focus-visible+i{outline:2px solid var(--acc);outline-offset:2px}
+.preview{border-radius:18px;background:var(--night);color:var(--on-night);padding:14px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:relative;overflow:hidden;isolation:isolate}
+.preview::after{content:"";position:absolute;z-index:-1;inset:auto -40px -80px auto;width:200px;height:160px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--g1) 55%,transparent),transparent 70%);opacity:.6}
+.preview div{min-width:0}
+.preview b{display:block;font-family:var(--f-mono);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview div:nth-child(2) b{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.preview span{font-size:10.5px;font-weight:800;color:var(--on-night-muted);text-transform:uppercase;letter-spacing:.07em}
+.mini-seg{display:flex;gap:2px;background:var(--surface-2);border-radius:8px;padding:2px}
+.mini-seg button{border:0;background:none;font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;color:var(--muted)}
+.mini-seg button.on{background:var(--surface);color:var(--ink)}
+details.more summary{cursor:pointer;font-weight:800;font-size:13.5px;color:var(--acc);padding:4px 0;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more[open] summary{margin-bottom:10px}
+
+.toast{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 22px);background:var(--night);color:var(--on-night);border-radius:18px;padding:12px 12px 12px 14px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:14px;box-shadow:var(--shadow-lg);max-width:calc(100% - 32px);width:max-content;animation:pop .35s cubic-bezier(.2,.9,.25,1.2)}
+.toast .tk{width:30px;height:30px;border-radius:10px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff}
+.toast .tk svg{width:18px;height:18px}
+.toast .tt{display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.toast .tt small{color:var(--on-night-muted);font-size:12px;font-weight:600}
+.toast .tp{font-family:var(--f-mono);font-weight:700;background:rgba(255,255,255,.1);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.toast button{border:0;background:rgba(255,255,255,.1);color:var(--on-night);font-weight:800;padding:6px 12px;border-radius:10px}
+.note{font-size:12.5px;color:var(--muted);text-align:center;padding:6px}
+textarea.csv{width:100%;min-height:160px;font-family:var(--f-mono);font-size:12px;border:0;border-radius:14px;padding:12px;background:var(--surface-2)}
+
+main.anim-in .rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+main.anim-in .rise:nth-child(2){animation-delay:.05s}main.anim-in .rise:nth-child(3){animation-delay:.1s}main.anim-in .rise:nth-child(4){animation-delay:.15s}main.anim-in .rise:nth-child(5){animation-delay:.2s}
+@keyframes rise{from{transform:translateY(10px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@keyframes pop{from{transform:translate(-50%,16px) scale(.96);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media (min-width:760px){
+  nav.tabs{display:none}
+  nav.desk{display:flex}
+  .shell{padding-block:0 120px}
+  .fab{left:auto;right:max(28px,env(safe-area-inset-right,0px));transform:none;bottom:calc(28px + env(safe-area-inset-bottom,0px));width:auto;height:58px;padding:0 24px 0 18px;gap:8px;display:flex;align-items:center;font-weight:800;font-size:15px;border-radius:20px;box-shadow:0 14px 30px -8px color-mix(in srgb,var(--g1) 75%,transparent)}
+  .fab:active{transform:scale(.95)}
+  .fab .lbl{display:inline}
+  .toast{bottom:32px}
+  .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .grid2{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+  .hero{grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:30px;padding:26px 30px}
+  .stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .backdrop{align-items:center}
+  .sheet{border-radius:28px;max-height:calc(100% - 48px)}
+  .grab{display:none}
+  .greet h1{font-size:32px}
+}
+</style>
+
+<div class="shell">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="10" fill="url(#bm)"/><path d="M16 6.5c3.8 4.8 6.3 8.2 6.3 11.4a6.3 6.3 0 0 1-12.6 0c0-3.2 2.5-6.6 6.3-11.4z" fill="#fff"/><path d="M13 18.6a3 3 0 0 0 3 3" stroke="url(#bm)" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+        Tankful
+      </div>
+      <nav class="desk" id="desk-nav"></nav>
+      <div class="sync loading" id="sync"><i></i><span>Loading…</span></div>
+    </div>
+    <div class="chips" id="chips"></div>
+  </header>
+  <main id="main"></main>
+</div>
+
+<nav class="tabs" id="tabs"></nav>
+<button class="fab" id="fab" type="button" aria-label="Add fill-up" data-act="add-fill">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Add fill-up</span>
+</button>
+<div id="sheet-root"></div>
+<div id="toast-root"></div>
+<input type="file" id="csv-file" accept=".csv,text/csv" hidden>
+
+<script>
+(() => {
+"use strict";
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const FUELS = {
+  petrol:{label:"Petrol", unit:"L",   eff:"km/l",   priceHint:"103.50", color:"var(--petrol)"},
+  diesel:{label:"Diesel", unit:"L",   eff:"km/l",   priceHint:"90.00",  color:"var(--diesel)"},
+  cng:   {label:"CNG",    unit:"kg",  eff:"km/kg",  priceHint:"76.50",  color:"var(--cng)"},
+  lpg:   {label:"LPG",    unit:"L",   eff:"km/l",   priceHint:"60.00",  color:"var(--lpg)"},
+  ev:    {label:"Electric",unit:"kWh",eff:"km/kWh", priceHint:"18.00",  color:"var(--ev)"}
+};
+const THEMES = {
+  petrol:["#f04e1f","#ff9f1c"], diesel:["#1f5eff","#22b8f0"], cng:["#0b9c63","#7fd13b"],
+  lpg:["#7b3cff","#e0479e"], ev:["#0596b5","#2fd6a0"], all:["#3b4a6b","#7d8fb3"]
+};
+function applyTheme(key){
+  const t = THEMES[key] || THEMES.petrol, r = document.documentElement.style;
+  r.setProperty("--g1", t[0]); r.setProperty("--g2", t[1]); r.setProperty("--acc", t[0]);
+}
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const NF = {}; const nf = d => NF[d] || (NF[d] = new Intl.NumberFormat("en-IN",{minimumFractionDigits:d,maximumFractionDigits:d}));
+const ok = v => v != null && isFinite(v);
+const fmt = (v,d=0) => ok(v) ? nf(d).format(v) : "—";
+const inr = (v,d=0) => ok(v) ? "₹" + nf(d).format(v) : "—";
+const inrShort = v => v >= 1e5 ? "₹" + (v/1e5).toFixed(v>=1e6?0:1).replace(/\.0$/,"") + "L" : v >= 1000 ? "₹" + (v/1000).toFixed(v>=1e4?0:1).replace(/\.0$/,"") + "k" : "₹" + Math.round(v);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const newId = p => p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+const pd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); };
+const today = () => ymd(new Date());
+const ls = {
+  get(k,d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const fuelOf = v => FUELS[v && v.fuel] || FUELS.petrol;
+const pnum = v => { const n = parseFloat(String(v).replace(/,/g,"")); return isFinite(n) ? n : null; };
+
+/* ---------- state ---------- */
+const S = { mode:"loading", vehicles:[], fills:[], active: ls.get("tk.active", null), view:"home",
+  rep:{ type: ls.get("tk.reptype","month"), key:null }, q:"", note:"" };
+let COL = null, DL = null;
+
+/* ---------- storage ---------- */
+function useLocal(){
+  const d = ls.get("tk.data", {vehicles:[], fills:[]});
+  S.vehicles = d.vehicles || []; S.fills = d.fills || []; S.mode = "local"; render();
+}
+function persistLocal(){ if (S.mode !== "db") ls.set("tk.data", {vehicles:S.vehicles, fills:S.fills}); }
+function errToast(e){
+  const c = e && e.code;
+  toast(c === "quota_exceeded" ? "Storage is full. Delete some old entries and try again."
+      : c === "invalid_argument" ? "You can view this log but not change it."
+      : "Couldn't save just now. Check your connection and try again.");
+}
+async function boot(){
+  render();
+  if (!window.claude || typeof window.claude.use !== "function") { useLocal(); return; }
+  const timer = setTimeout(() => { if (S.mode === "loading") { S.note = "Still reaching your saved log…"; render(); } }, 10000);
+  try {
+    const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    claude.use("downloads").then(d => { DL = d; }).catch(() => {});
+    const id = user ? await user.id() : null;
+    if (!db || !id) { clearTimeout(timer); useLocal(); return; }
+    COL = db.collection("data/users/" + id);
+    COL.onSnapshot(snap => {
+      const fills = []; let settings = null;
+      snap.docs.forEach(d => { const x = d.data(); if (!x) return; if (d.id === "settings") settings = x; else if (x.kind === "fill") fills.push(Object.assign({}, x, {id:d.id})); });
+      S.fills = fills; S.vehicles = settings && Array.isArray(settings.vehicles) ? settings.vehicles.map(v => Object.assign({}, v)) : [];
+      if (!snap.metadata.fromCache) { clearTimeout(timer); S.note = ""; }
+      S.mode = "db"; render();
+    }, err => { clearTimeout(timer); S.note = "Cloud sync stopped. Showing what's saved in this browser."; useLocal(); });
+  } catch (e) { clearTimeout(timer); useLocal(); }
+}
+async function putFill(f){
+  const i = S.fills.findIndex(x => x.id === f.id);
+  if (i >= 0) S.fills[i] = f; else S.fills.push(f);
+  render(); persistLocal();
+  if (S.mode === "db") { try { await COL.doc(f.id).set(f); } catch(e){ errToast(e); } }
+}
+async function delFill(id){
+  S.fills = S.fills.filter(x => x.id !== id); render(); persistLocal();
+  if (S.mode === "db") { try { await COL.doc(id).delete(); } catch(e){ errToast(e); } }
+}
+let settingsQ = Promise.resolve();
+function putSettings(){
+  render(); persistLocal();
+  if (S.mode === "db") {
+    const body = {kind:"settings", vehicles: S.vehicles.map(v => Object.assign({}, v))};
+    settingsQ = settingsQ.then(() => COL.doc("settings").set(body)).catch(errToast);
+    return settingsQ;
+  }
+  return Promise.resolve();
+}
+async function bulk(fills, delIds){
+  S.fills = S.fills.filter(f => !(delIds||[]).includes(f.id));
+  fills.forEach(f => { const i = S.fills.findIndex(x => x.id === f.id); if (i>=0) S.fills[i]=f; else S.fills.push(f); });
+  render(); persistLocal();
+  if (S.mode === "db") {
+    try {
+      for (const id of (delIds||[])) await COL.doc(id).delete();
+      for (const f of fills) await COL.doc(f.id).set(f);
+    } catch(e){ errToast(e); }
+  }
+}
+
+/* ---------- derived numbers ---------- */
+function derive(fills){
+  const D = new Map(), byV = {};
+  fills.forEach(f => (byV[f.vehicleId] = byV[f.vehicleId] || []).push(f));
+  for (const v in byV) {
+    const arr = byV[v].slice().sort((a,b) => a.odo - b.odo || a.date.localeCompare(b.date));
+    let prev = null;
+    for (const f of arr) {
+      const d = {delta:null, dist:null, used:null, mileage:null, prevOdo: prev ? prev.odo : null};
+      if (prev && f.odo > prev.odo) d.delta = f.odo - prev.odo;
+      if (prev && f.odo > prev.odo && !f.missed && prev.qty > 0) { d.dist = f.odo - prev.odo; d.used = prev.qty; d.mileage = d.dist / d.used; }
+      D.set(f.id, d); prev = f;
+    }
+  }
+  return D;
+}
+function stats(list, D, mixed){
+  let spend=0, qty=0, km=0, dist=0, used=0, cs=0, ck=0, best=null, worst=null;
+  for (const f of list) {
+    spend += f.amount; qty += f.qty;
+    const d = D.get(f.id); if (!d) continue;
+    if (d.delta) { km += d.delta; if (!f.missed) { cs += f.amount; ck += d.delta; } }
+    if (d.mileage) { dist += d.dist; used += d.used; best = Math.max(best ?? 0, d.mileage); worst = Math.min(worst ?? Infinity, d.mileage); }
+  }
+  return { n:list.length, spend, qty: mixed ? null : qty, km, mileage: (used && !mixed) ? dist/used : null,
+    costKm: ck ? cs/ck : null, avgPrice: (qty && !mixed) ? spend/qty : null, best: mixed?null:best, worst: mixed?null:worst };
+}
+function scope(){
+  const all = S.active === "all" || !S.vehicles.find(v => v.id === S.active);
+  if (S.active !== "all" && !S.vehicles.find(v => v.id === S.active)) S.active = S.vehicles[0] ? S.vehicles[0].id : null;
+  const vs = S.active === "all" ? S.vehicles : S.vehicles.filter(v => v.id === S.active);
+  const ids = new Set(vs.map(v => v.id));
+  const units = new Set(vs.map(v => fuelOf(v).unit + "|" + fuelOf(v).eff));
+  const mixed = units.size > 1;
+  const f = vs[0] ? fuelOf(vs[0]) : FUELS.petrol;
+  return { all: S.active === "all", vehicles: vs, mixed, unit: mixed ? "" : f.unit, eff: mixed ? "" : f.eff,
+    fills: S.fills.filter(x => ids.has(x.vehicleId)), vehicle: S.active === "all" ? null : vs[0] };
+}
+const vehById = id => S.vehicles.find(v => v.id === id);
+
+/* ---------- periods ---------- */
+function weekStart(d){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x; }
+function pkey(ds, t){ if (t==="week") return ymd(weekStart(pd(ds))); if (t==="month") return ds.slice(0,7); if (t==="year") return ds.slice(0,4); return "all"; }
+function plabel(k, t, short){
+  if (t==="week"){ const s = pd(k), e = new Date(s); e.setDate(e.getDate()+6);
+    return short ? s.getDate()+" "+MON[s.getMonth()] : s.getDate()+" "+MON[s.getMonth()]+" – "+e.getDate()+" "+MON[e.getMonth()]+" "+e.getFullYear(); }
+  if (t==="month"){ const [y,m] = k.split("-"); return short ? MON[m-1]+(m==="01"?" '"+y.slice(2):"") : MONL[m-1]+" "+y; }
+  return k;
+}
+function pshift(k, t, n){
+  if (t==="week"){ const d = pd(k); d.setDate(d.getDate()+7*n); return ymd(d); }
+  if (t==="month"){ const [y,m] = k.split("-").map(Number); const d = new Date(y, m-1+n, 1); return d.getFullYear()+"-"+pad(d.getMonth()+1); }
+  return String(+k + n);
+}
+
+/* ---------- charts ---------- */
+function chartW(){ const m = document.getElementById("main"); const w = (m && m.clientWidth) || 640; return Math.round(Math.max(300, Math.min(720, (w > 900 ? w/1.6 : w) - 36))); }
+const niceScale = v => niceMax(Math.max(v,1e-9)/4)*4;
+function niceMax(v){ if (!(v>0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v/p; return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p; }
+function comboChart(items, o){
+  const W=chartW(), H=o.h||230, pl=50, pr=o.eff?46:14, pt=14, pb=30, ih=H-pt-pb, iw=W-pl-pr;
+  const maxS = niceScale(Math.max(1, ...items.map(i => i.spend)));
+  const ms = items.map(i => i.mileage).filter(ok);
+  const maxM = ms.length && o.eff ? niceScale(Math.max(...ms)*1.05) : null;
+  const cw = iw / Math.max(items.length,1), bw = Math.min(34, cw*.62);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||"Spending chart")}"><defs><linearGradient id="barg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g1)"/></linearGradient></defs>`;
+  for (let i=0;i<=4;i++){ const y = pt + ih - ih*i/4;
+    s += `<line class="grid" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/><text class="tick" x="${pl-8}" y="${y+4}" text-anchor="end">${inrShort(maxS*i/4)}</text>`;
+    if (maxM) s += `<text class="tick r" x="${W-pr+8}" y="${y+4}">${fmt(maxM*i/4, (maxM/4)%1 ? 1 : 0)}</text>`; }
+  const step = Math.ceil(items.length / Math.min(o.maxLabels||8, Math.floor(iw/48)));
+  items.forEach((it,i) => {
+    const x = pl + i*cw + (cw-bw)/2, h = it.spend/maxS*ih;
+    s += `<g class="hit" data-act="${o.act||""}" data-key="${esc(it.key)}"><rect x="${pl+i*cw}" y="${pt}" width="${cw}" height="${ih}" fill="transparent"/>`;
+    s += `<rect class="bar${it.key===o.sel||(!o.sel&&i===items.length-1)?" sel":""}${o.sel===undefined&&!o.act?" solid":""}" x="${x}" y="${pt+ih-h}" width="${bw}" height="${Math.max(h, it.spend>0?2:0)}" rx="4"/>`;
+    s += `<title>${esc(it.title||it.label)}: ${inr(it.spend)}${ok(it.mileage)?" · "+fmt(it.mileage,1)+" "+o.eff:""}</title></g>`;
+    if (i % step === 0) s += `<text class="xl" x="${pl+i*cw+cw/2}" y="${H-10}" text-anchor="middle">${esc(it.label)}</text>`;
+  });
+  if (maxM){
+    const pts = items.map((it,i) => ok(it.mileage) ? [pl+i*cw+cw/2, pt+ih-it.mileage/maxM*ih] : null).filter(Boolean);
+    if (pts.length > 1) s += `<polyline class="ml" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
+    pts.forEach(p => s += `<circle class="md" cx="${p[0]}" cy="${p[1]}" r="4"/>`);
+  }
+  return s + `</svg>`;
+}
+function lineChart(items, o){
+  const W=chartW(), H=180, pl=50, pr=14, pt=14, pb=28, ih=H-pt-pb, iw=W-pl-pr;
+  const vals = items.map(i=>i.v); let mn = Math.min(...vals), mx = Math.max(...vals);
+  const span = Math.max(mx-mn, mx*0.04||1); mn = Math.max(0, Math.floor((mn - span*.25))); mx = Math.ceil(mx + span*.25);
+  const X = i => pl + (items.length===1 ? iw/2 : iw*i/(items.length-1)), Y = v => pt + ih - (v-mn)/(mx-mn)*ih;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}"><defs><linearGradient id="areag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--g1);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--g1);stop-opacity:0"/></linearGradient></defs>`;
+  for (let i=0;i<=3;i++){ const v = mn+(mx-mn)*i/3, y = Y(v); s += `<line class="grid" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/><text class="tick" x="${pl-8}" y="${y+4}" text-anchor="end">₹${fmt(v,0)}</text>`; }
+  const pts = items.map((it,i)=>[X(i),Y(it.v)]);
+  s += `<path class="pa" d="M${pts[0][0]},${pt+ih} ${pts.map(p=>"L"+p.join(",")).join(" ")} L${pts[pts.length-1][0]},${pt+ih}Z"/>`;
+  s += `<polyline class="pl" points="${pts.map(p=>p.join(",")).join(" ")}"/>`;
+  const step = Math.ceil(items.length/7);
+  items.forEach((it,i)=>{ if (i%step===0) s += `<text class="xl" x="${X(i)}" y="${H-8}" text-anchor="middle">${esc(it.label)}</text>`; });
+  const L = pts[pts.length-1]; s += `<circle cx="${L[0]}" cy="${L[1]}" r="6" style="fill:var(--surface);stroke:var(--acc);stroke-width:3"/>`;
+  return s + `</svg>`;
+}
+function gauge(val, best, last){
+  const max = niceMax(Math.max(best||0, val||0, last||0) * 1.12 || 20);
+  const cx=150, cy=142, r=116;
+  const P = (f, rr=r) => { const a = Math.PI*(1-f); return [cx + rr*Math.cos(a), cy - rr*Math.sin(a)]; };
+  const full = `M${P(0)[0]},${P(0)[1]} A${r},${r} 0 0 1 ${P(1)[0]},${P(1)[1]}`;
+  const fv = Math.min(1, (val||0)/max);
+  let s = `<svg viewBox="0 0 300 164" aria-hidden="true"><defs><linearGradient id="gg" gradientUnits="userSpaceOnUse" x1="34" y1="0" x2="266" y2="0"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient>
+    <filter id="gglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs>`;
+  s += `<path d="${full}" stroke="rgba(255,255,255,.09)" stroke-width="16" fill="none" stroke-linecap="round"/>`;
+  if (val) {
+    s += `<path class="g-sweep" style="--fv:${fv.toFixed(4)}" pathLength="1" d="${full}" stroke="url(#gg)" stroke-width="16" fill="none" stroke-linecap="round" filter="url(#gglow)" opacity=".7"/>`;
+    s += `<path class="g-sweep" style="--fv:${fv.toFixed(4)}" pathLength="1" d="${full}" stroke="url(#gg)" stroke-width="16" fill="none" stroke-linecap="round"/>`;
+  }
+  for (let i=0;i<=20;i++){ const a = Math.PI*(1-i/20), r1 = r-17, r2 = r-(i%5?21:27);
+    s += `<line x1="${(cx+r1*Math.cos(a)).toFixed(1)}" y1="${(cy-r1*Math.sin(a)).toFixed(1)}" x2="${(cx+r2*Math.cos(a)).toFixed(1)}" y2="${(cy-r2*Math.sin(a)).toFixed(1)}" stroke="#fff" stroke-width="${i%5?1:2}" opacity="${i%5?.18:.4}"/>`; }
+  s += `<text x="${P(0)[0]}" y="${cy+20}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="rgba(255,255,255,.5)">0</text><text x="${P(1)[0]}" y="${cy+20}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="rgba(255,255,255,.5)">${fmt(max,0)}</text>`;
+  if (last){ const q = P(Math.min(1,last/max)); s += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="7" fill="#fff" style="stroke:var(--night)" stroke-width="3.5"><title>Latest fill</title></circle>`; }
+  return s + `</svg>`;
+}
+const deltaPill = (cur, prev, goodUp) => {
+  if (!ok(cur) || !ok(prev) || prev === 0 || cur === 0) return "";
+  const p = (cur-prev)/prev*100; if (Math.abs(p) < 0.5) return `<span class="delta flat">±0%</span>`;
+  return `<span class="delta ${p>0?"up":"down"}${goodUp?" goodup":""}">${p>0?"▲":"▼"} ${fmt(Math.abs(p),0)}%</span>`;
+};
+
+/* ---------- icons ---------- */
+const IC = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+  history:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg>',
+  reports:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M11 20V5M17 20v-6M2 20h20"/></svg>',
+  garage:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 17v-4l2.2-5.2A2 2 0 0 1 7 6.5h10a2 2 0 0 1 1.8 1.3L21 13v4h-2.5M5.5 17H3m15.5 0h-13"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M4 13h16"/></svg>',
+  pump:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 7h5v4H7zM15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>'
+};
+const TABS = [["home","Home"],["history","History"],["reports","Reports"],["garage","Garage"]];
+
+/* ---------- render ---------- */
+let ANIM = false, lastAnimKey = "";
+function render(){
+  const v = (location.hash || "#home").slice(1); S.view = TABS.some(t => t[0]===v) ? v : "home";
+  // nav
+  $("#desk-nav").innerHTML = TABS.map(([k,l]) => `<a href="#${k}" class="${S.view===k?"on":""}">${l}</a>`).join("");
+  const tb = TABS.map(([k,l]) => `<a href="#${k}" class="${S.view===k?"on":""}">${IC[k]}<span>${l}</span></a>`);
+  tb.splice(2, 0, `<span class="gap"></span>`);
+  $("#tabs").innerHTML = tb.join("");
+  // sync
+  const sy = $("#sync");
+  sy.className = "sync " + (S.mode === "db" ? "" : S.mode);
+  sy.querySelector("span").textContent = S.mode === "db" ? "Synced" : S.mode === "local" ? "This browser" : "Loading…";
+  sy.title = S.mode === "db" ? "Saved to your Claude account — private to you" : S.mode === "local" ? "Saved in this browser only" : "";
+  // chips
+  if (S.vehicles.length) {
+    if (!S.active || (S.active !== "all" && !vehById(S.active))) S.active = S.vehicles[0].id;
+    let c = S.vehicles.map(v => `<button class="chip ${S.active===v.id?"on":""}" style="--cg1:${(THEMES[v.fuel]||THEMES.petrol)[0]};--cg2:${(THEMES[v.fuel]||THEMES.petrol)[1]}" data-act="pick-veh" data-id="${esc(v.id)}"><span class="dot" style="background:${fuelOf(v).color}"></span>${esc(v.name)}</button>`).join("");
+    if (S.vehicles.length > 1) c = `<button class="chip ${S.active==="all"?"on":""}" data-act="pick-veh" data-id="all">All vehicles</button>` + c;
+    c += `<button class="chip add" data-act="add-veh">+ Vehicle</button>`;
+    $("#chips").innerHTML = c; $("#chips").hidden = false;
+  } else { $("#chips").hidden = true; }
+  $("#fab").hidden = !S.vehicles.length;
+  const curV = S.active === "all" ? null : vehById(S.active); applyTheme(S.active === "all" ? "all" : curV ? curV.fuel : "petrol");
+  // main
+  const m = $("#main");
+  if (S.mode === "loading" && !S.vehicles.length) { m.innerHTML = `<div class="card empty"><p>${esc(S.note || "Opening your fuel log…")}</p></div>`; return; }
+  if (!S.vehicles.length && S.view !== "garage") { m.innerHTML = viewOnboard(); return; }
+  const ak = S.view + "|" + S.active + "|" + (S.fills.length > 0);
+  ANIM = S.view === "home" && ak !== lastAnimKey && S.mode !== "loading"; if (S.mode !== "loading") lastAnimKey = ak;
+  m.innerHTML = (S.note ? `<div class="note">${esc(S.note)}</div>` : "") + ({home:viewHome, history:viewHistory, reports:viewReports, garage:viewGarage}[S.view])();
+  m.classList.toggle("anim-in", ANIM);
+  if (ANIM) countUp();
+}
+
+function fillRow(f, D, avg, showVeh){
+  const d = D.get(f.id) || {}, v = vehById(f.vehicleId), fu = fuelOf(v), dt = pd(f.date);
+  let badge = `<span class="badge">${d.prevOdo == null ? "First entry" : f.missed ? "Gap" : "—"}</span>`;
+  if (ok(d.mileage)) { const cls = !ok(avg) ? "mid" : d.mileage >= avg*1.0 ? "good" : d.mileage < avg*0.93 ? "bad" : "mid"; badge = `<span class="badge ${cls}">${fmt(d.mileage,1)} ${fu.eff}</span>`; }
+  const title = f.station || fu.label + " fill-up";
+  return `<button class="fill-row" data-act="edit-fill" data-id="${esc(f.id)}">
+    <div class="fr-date"><b>${pad(dt.getDate())}</b><span>${MON[dt.getMonth()]}</span></div>
+    <div style="min-width:0"><div class="fr-title">${showVeh ? `<span class="fuel-pill" style="background:${fu.color}">${esc(v ? v.name : "?")}</span>` : ""}<span style="overflow:hidden;text-overflow:ellipsis">${esc(title)}</span></div>
+    <div class="fr-sub num">${fmt(f.qty,2)} ${fu.unit} × ₹${fmt(f.price,2)} · ${fmt(f.odo)} km${d.delta ? " · +" + fmt(d.delta) + " km" : ""}</div></div>
+    <div class="fr-right"><div class="fr-amt">${inr(f.amount)}</div>${badge}</div></button>`;
+}
+
+function viewOnboard(){
+  return `<section class="card onb">
+    <div class="onb-hero"><div class="eyebrow">Welcome to Tankful</div><h1 style="margin-top:6px">Know exactly what your car costs to run.</h1>
+    <p class="muted" style="margin:8px 0 0">Log each fill-up in a few seconds. Tankful works out your real mileage, cost per km and weekly, monthly and yearly spending.</p></div>
+    ${vehicleFields({fuel:"petrol"}, "onb")}
+    <button class="btn primary block" data-act="onb-save">Start tracking</button>
+    <button class="link" data-act="sample" style="align-self:center">Or explore with sample data first</button>
+  </section>`;
+}
+function vehicleFields(v, p){
+  return `<div class="field"><label for="${p}-name">Vehicle name</label><div class="inp"><input id="${p}-name" maxlength="40" placeholder="e.g. Swift VXi, Creta, Activa" value="${esc(v.name||"")}"></div></div>
+    <div class="field"><span class="lab">Fuel type</span><div class="fuel-pick" id="${p}-fuel">${Object.entries(FUELS).map(([k,f]) =>
+      `<button type="button" data-act="pick-fuel" data-fuel="${k}" class="${v.fuel===k?"on":""}" style="--fc:${f.color}"><i></i>${f.label}<span>${f.eff}</span></button>`).join("")}</div></div>`;
+}
+
+function emptyFills(){
+  return `<section class="card empty">${IC.pump}<h2>Log your first fill-up</h2>
+    <p>Just enter the odometer reading and how much fuel you got. From your second fill-up you'll see your real mileage.</p>
+    <div class="btn-row" style="justify-content:center"><button class="btn primary" data-act="add-fill">Add fill-up</button><button class="btn" data-act="sample">Try sample data</button></div></section>`;
+}
+
+function viewHome(){
+  const sc = scope(); const list = sc.fills;
+  if (!list.length) return emptyFills();
+  const D = derive(S.fills), all = stats(list, D, sc.mixed);
+  const byDate = list.slice().sort((a,b) => b.date.localeCompare(a.date) || b.odo - a.odo);
+  const lastM = byDate.find(f => ok((D.get(f.id)||{}).mileage));
+  const lastMil = lastM ? D.get(lastM.id).mileage : null;
+  const now = today(), mk = now.slice(0,7), pmk = pshift(mk,"month",-1);
+  const tm = stats(list.filter(f => f.date.slice(0,7) === mk), D, sc.mixed), lm = stats(list.filter(f => f.date.slice(0,7) === pmk), D, sc.mixed);
+  const maxOdo = sc.vehicle ? Math.max(...list.map(f=>f.odo)) : null;
+  // hero
+  let msg = "";
+  if (sc.mixed) msg = `Pick a single vehicle to see its mileage. Spending below covers all vehicles.`;
+  else if (!ok(all.mileage)) msg = `Mileage appears from your second fill-up, once there is a distance to measure.`;
+  else if (ok(lastMil)) { const diff = (lastMil - all.mileage)/all.mileage*100;
+    msg = `Your latest fill shows <b>${fmt(lastMil,1)} ${sc.eff}</b>, ${Math.abs(diff)<1 ? "right on your average" : `<span class="${diff>0?"h-good":"h-bad"}">${fmt(Math.abs(diff),0)}% ${diff>0?"better":"worse"}</span> than your average`}.`; }
+  const hero = `<section class="hero${ANIM ? " anim" : ""}">
+    <div class="hero-gauge">${gauge(all.mileage, all.best, lastMil)}
+      <div class="hero-read"><div class="eyebrow">Average mileage</div><span class="big" ${ANIM && ok(all.mileage) && !sc.mixed ? `data-count="${all.mileage}" data-dec="1"` : ""}>${sc.mixed ? "—" : fmt(all.mileage,1)}</span><span class="unit">${sc.eff}</span></div></div>
+    <div class="hero-side"><p class="hero-msg">${msg}</p>
+      <div class="hero-meta"><div><b>${fmt(all.best,1)}</b><span>Best</span></div><div><b>${fmt(all.worst,1)}</b><span>Lowest</span></div><div class="latest"><b>${fmt(lastMil,1)}</b><span>Latest</span></div></div>
+    </div></section>`;
+  const odoDigits = maxOdo != null ? String(Math.round(maxOdo)).padStart(6,"0").split("").map(c=>`<span>${c}</span>`).join("") + `<span class="k">km</span>` : "";
+  const tiles = `<section class="tiles">
+    <div class="tile rise"><div class="t-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg></div><span class="eyebrow">${MONL[+mk.slice(5)-1]} spend</span><span class="v" ${ANIM && tm.spend ? `data-count="${tm.spend}" data-dec="0" data-pre="₹"` : ""}>${inr(tm.spend)}</span><span class="s">${deltaPill(tm.spend, lm.spend)} ${ok(lm.spend)&&lm.spend?"vs "+inr(lm.spend):"no data last month"}</span></div>
+    <div class="tile rise"><div class="t-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg></div><span class="eyebrow">Cost per km</span><span class="v">${inr(all.costKm,2)}</span><span class="s">${ok(all.km)&&all.km?fmt(all.km)+" km logged":"needs 2+ entries"}</span></div>
+    <div class="tile rise"><div class="t-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.3 17a9 9 0 1 1 17.4 0"/></svg></div><span class="eyebrow">${sc.vehicle ? "Odometer" : "Distance logged"}</span>${sc.vehicle ? `<span class="v"><span class="odo">${odoDigits}</span></span>` : `<span class="v">${fmt(all.km)}<small>km</small></span>`}<span class="s">${fmt(all.n)} fill-ups</span></div>
+    <div class="tile rise"><div class="t-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></div><span class="eyebrow">Avg price paid</span><span class="v">${sc.mixed ? "—" : inr(all.avgPrice,2)}${sc.mixed?"":`<small>/${sc.unit}</small>`}</span><span class="s">${byDate[0] ? "Last ₹"+fmt(byDate[0].price,2) : ""}</span></div>
+  </section>`;
+  // last 6 months
+  const items = []; for (let i=5;i>=0;i--){ const k = pshift(mk,"month",-i); const st = stats(list.filter(f=>f.date.slice(0,7)===k), D, sc.mixed); items.push({key:k, label:plabel(k,"month",true), title:plabel(k,"month"), spend:st.spend, mileage:st.mileage}); }
+  const chart = `<section class="card rise"><div class="card-h"><h2>Last 6 months</h2><a class="link" href="#reports" data-act="goto-month">Full reports →</a></div>
+    <div class="chart">${comboChart(items, {eff: sc.mixed?null:sc.eff, act:"home-month", label:"Monthly fuel spend, last 6 months", maxLabels:6, h:210})}</div>
+    <div class="legend"><span><i class="lg-bar"></i>Spend</span>${sc.mixed?"":`<span><i class="lg-line"></i>Mileage (${sc.eff})</span>`}</div></section>`;
+  const recent = `<section class="card rise"><div class="card-h"><h2>Recent fill-ups</h2><a class="link" href="#history">See all ${list.length} →</a></div>
+    <div class="rows">${byDate.slice(0,5).map(f => fillRow(f, D, all.mileage, sc.all)).join("")}</div></section>`;
+  const hr = new Date().getHours(), greet = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening", nd = new Date();
+  const head = `<div class="greet"><div><div class="eyebrow">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][nd.getDay()]}, ${nd.getDate()} ${MON[nd.getMonth()]}</div><h1>${greet}</h1></div></div>`;
+  return head + hero + tiles + `<div class="grid2">${chart}${recent}</div>`;
+}
+
+function viewHistory(){
+  const sc = scope(); if (!sc.fills.length) return emptyFills();
+  const D = derive(S.fills), avg = stats(sc.fills, D, sc.mixed).mileage, q = S.q.trim().toLowerCase();
+  const list = sc.fills.filter(f => !q || [f.station, f.note, f.date, (vehById(f.vehicleId)||{}).name].join(" ").toLowerCase().includes(q))
+    .sort((a,b) => b.date.localeCompare(a.date) || b.odo - a.odo);
+  const groups = []; list.forEach(f => { const k = f.date.slice(0,7); if (!groups.length || groups[groups.length-1].k !== k) groups.push({k, items:[]}); groups[groups.length-1].items.push(f); });
+  let h = `<div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="hist-q" placeholder="Search station, note or date" value="${esc(S.q)}"></div>`;
+  h += `<section class="card" style="padding-top:6px">` + (groups.length ? groups.map(g => {
+    const st = stats(g.items, D, sc.mixed);
+    return `<div class="month-h"><h3>${plabel(g.k,"month")}</h3><span class="num">${g.items.length} fill${g.items.length>1?"s":""} · ${inr(st.spend)}${ok(st.qty)?" · "+fmt(st.qty,1)+" "+sc.unit:""}</span></div>
+      <div class="rows">${g.items.map(f => fillRow(f, D, avg, sc.all)).join("")}</div>`;
+  }).join("") : `<p class="muted" style="padding:20px 0;text-align:center">No fill-ups match “${esc(S.q)}”.</p>`) + `</section>`;
+  return h;
+}
+
+function viewReports(){
+  const sc = scope(); if (!sc.fills.length) return emptyFills();
+  const D = derive(S.fills), t = S.rep.type, list = sc.fills;
+  const seg = `<div class="seg" role="tablist">${[["week","Weekly"],["month","Monthly"],["year","Yearly"],["all","All time"]].map(([k,l]) => `<button role="tab" aria-selected="${t===k}" class="${t===k?"on":""}" data-act="rep-type" data-t="${k}">${l}</button>`).join("")}</div>`;
+  const statGrid = (st, prev) => `<div class="stat-grid">
+    <div class="stat"><div class="l">Fuel spend</div><div class="v">${inr(st.spend)}</div>${prev?deltaPill(st.spend, prev.spend):""}</div>
+    <div class="stat"><div class="l">Distance</div><div class="v">${fmt(st.km)}<small>km</small></div>${prev?deltaPill(st.km, prev.km, true):""}</div>
+    <div class="stat"><div class="l">Avg mileage</div><div class="v">${fmt(st.mileage,1)}<small>${sc.eff}</small></div>${prev?deltaPill(st.mileage, prev.mileage, true):""}</div>
+    <div class="stat"><div class="l">Cost per km</div><div class="v">${inr(st.costKm,2)}</div>${prev?deltaPill(st.costKm, prev.costKm):""}</div>
+    <div class="stat"><div class="l">Fuel bought</div><div class="v">${fmt(st.qty,1)}<small>${sc.unit}</small></div></div>
+    <div class="stat"><div class="l">Avg price</div><div class="v">${inr(st.avgPrice,2)}<small>${sc.unit?"/"+sc.unit:""}</small></div></div>
+    <div class="stat"><div class="l">Fill-ups</div><div class="v">${st.n}</div></div>
+    <div class="stat"><div class="l">Avg per fill</div><div class="v">${st.n?inr(st.spend/st.n):"—"}</div></div></div>`;
+  const tableRows = (keys, tt, selKey, act) => `<div class="tbl-wrap"><table><thead><tr><th>${tt==="week"?"Week":tt==="month"?"Month":"Year"}</th><th>Fills</th><th>Fuel</th><th>Spend</th><th>Km</th><th>Mileage</th><th>₹/km</th><th>Avg price</th></tr></thead><tbody>${
+    keys.map(k => { const st = stats(list.filter(f=>pkey(f.date,tt)===k), D, sc.mixed);
+      return `<tr class="${k===selKey?"sel":""}" data-act="${act}" data-key="${k}"><td>${plabel(k,tt)}</td><td>${st.n}</td><td>${fmt(st.qty,1)}</td><td>${inr(st.spend)}</td><td>${fmt(st.km)}</td><td>${fmt(st.mileage,1)}</td><td>${inr(st.costKm,2)}</td><td>${inr(st.avgPrice,2)}</td></tr>`; }).join("")}</tbody></table></div>`;
+
+  if (t === "all"){
+    const st = stats(list, D, sc.mixed);
+    const dates = list.map(f=>f.date).sort(); const first = dates[0], last = dates[dates.length-1];
+    let k = pkey(first,"month"); const end = pkey(last > today() ? last : today(),"month"); const months = [];
+    while (k <= end && months.length < 120){ months.push(k); k = pshift(k,"month",1); }
+    const shown = months.slice(-24);
+    const items = shown.map(k => { const s2 = stats(list.filter(f=>pkey(f.date,"month")===k), D, sc.mixed); return {key:k,label:plabel(k,"month",true),title:plabel(k,"month"),spend:s2.spend,mileage:s2.mileage}; });
+    const years = [...new Set(list.map(f=>pkey(f.date,"year")))].sort().reverse();
+    const priceItems = sc.mixed ? [] : months.map(k => { const s2 = stats(list.filter(f=>pkey(f.date,"month")===k), D, false); return ok(s2.avgPrice) ? {label:plabel(k,"month",true), v:s2.avgPrice} : null; }).filter(Boolean);
+    const daysSpan = Math.max(1, (pd(last) - pd(first))/864e5);
+    return seg + `<section class="card"><div class="eyebrow">Since ${pd(first).getDate()} ${MON[pd(first).getMonth()]} ${first.slice(0,4)}</div><h2 style="font-size:22px;margin-top:4px">All-time summary</h2>
+      ${statGrid(st)}
+      <p class="hint" style="margin:12px 0 0">That's about <b>${inr(st.spend/daysSpan*30.4)}</b> a month on fuel${ok(st.km)&&st.km?` and <b>${fmt(st.km/daysSpan*30.4)} km</b> a month of driving`:""}.</p></section>
+      <section class="card"><div class="card-h"><h2>Monthly spend &amp; mileage</h2><span class="hint">${shown.length < months.length ? "last 24 months" : ""}</span></div>
+      <div class="chart">${comboChart(items,{eff:sc.mixed?null:sc.eff, act:"jump-month", label:"Monthly spend over time"})}</div>
+      <div class="legend"><span><i class="lg-bar"></i>Spend</span>${sc.mixed?"":`<span><i class="lg-line"></i>Mileage (${sc.eff})</span>`}</div></section>
+      ${priceItems.length > 1 ? `<section class="card"><div class="card-h"><h2>Price you paid per ${sc.unit}</h2><span class="hint num">${inr(priceItems[0].v,2)} → ${inr(priceItems[priceItems.length-1].v,2)}</span></div><div class="chart">${lineChart(priceItems,{label:"Average fuel price per month"})}</div></section>` : ""}
+      <section class="card"><div class="card-h"><h2>Year by year</h2></div>${tableRows(years,"year",null,"jump-year")}</section>`;
+  }
+  // week / month / year
+  const curKey = pkey(today(), t);
+  const keysWithData = [...new Set(list.map(f=>pkey(f.date,t)))].sort();
+  if (!S.rep.key || pkey(t==="week"?S.rep.key:(t==="month"?S.rep.key+"-01":S.rep.key+"-01-01"),t) !== S.rep.key) S.rep.key = keysWithData.includes(curKey) || !keysWithData.length ? curKey : keysWithData[keysWithData.length-1];
+  const key = S.rep.key, prevKey = pshift(key,t,-1);
+  const st = stats(list.filter(f=>pkey(f.date,t)===key), D, sc.mixed), pst = stats(list.filter(f=>pkey(f.date,t)===prevKey), D, sc.mixed);
+  const firstKey = keysWithData[0];
+  const canPrev = firstKey && key > firstKey, canNext = key < curKey;
+  const N = t==="week" ? 12 : t==="month" ? 12 : Math.max(1, Math.min(10, +curKey - +firstKey + 1));
+  const chartKeys = []; for (let i=N-1;i>=0;i--) chartKeys.push(pshift(curKey,t,-i));
+  const items = chartKeys.map(k => { const s2 = stats(list.filter(f=>pkey(f.date,t)===k), D, sc.mixed); return {key:k,label:plabel(k,t,true),title:plabel(k,t),spend:s2.spend,mileage:s2.mileage}; });
+  const fillsIn = list.filter(f=>pkey(f.date,t)===key).sort((a,b)=>b.date.localeCompare(a.date)||b.odo-a.odo);
+  const prevName = {week:"last week", month:"last month", year:"last year"}[t];
+  return seg + `<section class="card">
+      <div class="stepper"><button data-act="rep-step" data-n="-1" aria-label="Previous" ${canPrev?"":"disabled"}>‹</button>
+        <div style="text-align:center"><div class="eyebrow">${key===curKey ? "This "+t : t==="week"?"Week of":t==="month"?"Month":"Year"}</div><h2>${plabel(key,t)}</h2></div>
+        <button data-act="rep-step" data-n="1" aria-label="Next" ${canNext?"":"disabled"}>›</button></div>
+      ${statGrid(st, pst)}
+      <p class="hint" style="margin:10px 0 0">Changes compare with ${key===curKey?prevName:"the "+t+" before"} (${plabel(prevKey,t)}). Green means better for your wallet or mileage.</p></section>
+    <section class="card"><div class="card-h"><h2>${t==="year"?"Every year":"Last "+N+" "+t+"s"}</h2><span class="hint">tap a bar</span></div>
+      <div class="chart">${comboChart(items,{eff:sc.mixed?null:sc.eff, sel:key, act:"rep-pick", label:"Spend per "+t, maxLabels: t==="week"?6:12})}</div>
+      <div class="legend"><span><i class="lg-bar"></i>Spend</span>${sc.mixed?"":`<span><i class="lg-line"></i>Mileage (${sc.eff})</span>`}</div></section>
+    <div class="grid2">
+      <section class="card"><div class="card-h"><h2>Fill-ups in ${plabel(key,t)}</h2></div>${fillsIn.length ? `<div class="rows">${(()=>{const av=stats(list,D,sc.mixed).mileage;return fillsIn.map(f=>fillRow(f,D,av,sc.all)).join("")})()}</div>` : `<p class="muted" style="margin:0">No fill-ups in this ${t}.</p>`}</section>
+      <section class="card"><div class="card-h"><h2>All ${t}s</h2></div>${tableRows(keysWithData.slice().reverse(), t, key, "rep-pick")}</section>
+    </div>`;
+}
+
+function viewGarage(){
+  const D = derive(S.fills);
+  const vehCards = S.vehicles.map(v => {
+    const fu = fuelOf(v), fl = S.fills.filter(f => f.vehicleId === v.id), st = stats(fl, D, false);
+    return `<section class="card veh"><div class="veh-top"><div><div class="veh-name">${esc(v.name)} <span class="fuel-pill" style="background:${fu.color}">${fu.label}</span></div>
+      <div class="hint">mileage in ${fu.eff}${v.sample?" · sample data":""}</div></div>
+      <button class="btn sm" data-act="edit-veh" data-id="${esc(v.id)}">Edit</button></div>
+      <div class="veh-stats"><div><b>${fmt(st.mileage,1)}</b><span>${fu.eff}</span></div><div><b>${inr(st.spend)}</b><span>total spend</span></div><div><b>${st.n}</b><span>fill-ups</span></div></div></section>`;
+  }).join("");
+  const hasSample = S.vehicles.some(v => v.sample);
+  return `<div class="card-h" style="margin:4px 0 -4px"><h2 style="font-size:22px">Your vehicles</h2><button class="btn sm primary" data-act="add-veh">+ Add vehicle</button></div>
+    ${vehCards || `<section class="card empty"><p>No vehicles yet.</p><button class="btn primary" data-act="add-veh">Add your first vehicle</button></section>`}
+    <section class="card"><div class="card-h"><h2>Your data</h2></div><div class="data-list">
+      <div class="data-item"><div><b>${S.mode==="db" ? "Saved to your account" : "Saved in this browser"}</b><p>${S.mode==="db" ? "Private to you and available wherever you open Tankful while signed in." : "Entries stay on this device. Export a CSV now and then as a backup."}</p></div></div>
+      <div class="data-item"><div><b>Export CSV</b><p>Every fill-up with its mileage, ready for Excel or Google Sheets.</p></div><button class="btn sm" data-act="export" ${S.fills.length?"":"disabled"}>Export</button></div>
+      <div class="data-item"><div><b>Import CSV</b><p>Bring back a Tankful export. Matching vehicles are reused, new ones are created.</p></div><button class="btn sm" data-act="import">Import</button></div>
+      <div class="data-item"><div><b>Sample data</b><p>${hasSample ? "Two example cars with six months of fill-ups. Remove them before you start for real." : "Add two example cars to see what the reports look like."}</p></div>
+        ${hasSample ? `<button class="btn sm danger" data-act="clear-sample">Remove sample</button>` : `<button class="btn sm" data-act="sample">Load sample</button>`}</div>
+    </div></section>`;
+}
+
+function countUp(){
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll("[data-count]").forEach(el => {
+    const to = +el.dataset.count, dec = +el.dataset.dec || 0, pre = el.dataset.pre || "", t0 = performance.now(), dur = 900;
+    const step = now => { const k = Math.min(1, (now - t0)/dur), e = 1 - Math.pow(1-k, 3); el.textContent = pre + fmt(to*e, dec); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+/* ---------- sheets ---------- */
+let sheet = null; // {type, ...}
+function openSheet(html, onMount){
+  $("#sheet-root").innerHTML = `<div class="backdrop" data-act="close-bg"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
+  document.body.style.overflow = "hidden";
+  onMount && onMount();
+}
+function closeSheet(){ $("#sheet-root").innerHTML = ""; document.body.style.overflow = ""; sheet = null; }
+
+function openFill(id){
+  const ex = id ? S.fills.find(f => f.id === id) : null;
+  let vid = ex ? ex.vehicleId : (S.active && S.active !== "all" ? S.active : (S.vehicles[0]||{}).id);
+  if (!vid) { openVehicle(); return; }
+  const vf = S.fills.filter(f => f.vehicleId === vid).sort((a,b)=>b.odo-a.odo);
+  const lastF = vf.find(f => !ex || f.id !== ex.id);
+  sheet = { type:"fill", id: ex ? ex.id : null, vid, edited: ["qty","price"], odoMode:"odo" };
+  const v = vehById(vid), fu = fuelOf(v);
+  const stations = [...new Set(S.fills.map(f=>f.station).filter(Boolean))].slice(0,30);
+  const f = ex || { date: today(), odo:"", price: lastF ? lastF.price : "", qty:"", amount:"", full:true, missed:false, station: lastF ? lastF.station||"" : "", note:"" };
+  if (ex) sheet.edited = ["qty","price"];
+  const vehSeg = S.vehicles.length > 1 ? `<div class="field"><span class="lab">Vehicle</span><div class="seg" id="ff-veh">${S.vehicles.map(x=>`<button type="button" data-act="ff-veh" data-id="${esc(x.id)}" class="${x.id===vid?"on":""}">${esc(x.name)}</button>`).join("")}</div></div>` : "";
+  openSheet(`<div class="grab"></div><div class="sheet-h"><h2>${ex ? "Edit fill-up" : "New fill-up"}</h2><button class="x" data-act="close" aria-label="Close">✕</button></div>
+  <form class="form" id="fill-form" novalidate>
+    ${vehSeg}
+    <div class="row2">
+      <div class="field"><label for="ff-date">Date</label><div class="inp"><input type="date" id="ff-date" value="${esc(f.date)}" max="${today()}"></div></div>
+      <div class="field"><label for="ff-odo">Odometer now</label><div class="inp meter"><input id="ff-odo" class="mono" inputmode="numeric" placeholder="${lastF ? String(Math.round(lastF.odo+300)) : "e.g. 45210"}" value="${esc(f.odo)}" autocomplete="off"><span class="suf">km</span></div></div>
+    </div>
+    <div class="hint" id="ff-odo-hint" style="margin-top:-6px">${lastF ? `Last reading ${fmt(lastF.odo)} km on ${pd(lastF.date).getDate()} ${MON[pd(lastF.date).getMonth()]}` : "Type the total km shown on your dashboard"}</div>
+    <div class="row2">
+      <div class="field"><label for="ff-qty">Fuel filled<span class="auto" data-auto="qty" hidden>auto</span></label><div class="inp big" data-f="qty"><input id="ff-qty" class="mono" inputmode="decimal" placeholder="0.00" value="${esc(f.qty)}"><span class="suf" id="ff-unit">${fu.unit}</span></div></div>
+      <div class="field"><label for="ff-price">Price<span class="auto" data-auto="price" hidden>auto</span></label><div class="inp" data-f="price"><span class="pre">₹</span><input id="ff-price" class="mono" inputmode="decimal" placeholder="${fu.priceHint}" value="${esc(f.price)}"><span class="suf" id="ff-price-u">/${fu.unit}</span></div></div>
+    </div>
+    <div class="field"><label for="ff-amount">Total paid<span class="auto" data-auto="amount" hidden>auto</span></label><div class="inp" data-f="amount"><span class="pre">₹</span><input id="ff-amount" class="mono" inputmode="decimal" placeholder="0" value="${esc(f.amount)}"></div>
+      <span class="hint">Worked out from fuel × price. If you only know the amount paid, type it here instead.</span></div>
+    <div class="preview" id="ff-prev"></div>
+    <div class="warn" id="ff-warn" hidden></div>
+    <details class="more" ${ex && (ex.missed || ex.note) ? "open" : ""}><summary>More details</summary><div class="form">
+      <div class="field"><label for="ff-station">Fuel station</label><div class="inp"><input id="ff-station" list="ff-st-list" maxlength="60" placeholder="e.g. HP, Andheri East" value="${esc(f.station)}"></div><datalist id="ff-st-list">${stations.map(s=>`<option value="${esc(s)}">`).join("")}</datalist></div>
+      <div class="field"><label for="ff-note">Note</label><div class="inp"><input id="ff-note" maxlength="140" placeholder="e.g. highway trip, AC on" value="${esc(f.note)}"></div></div>
+      <label class="toggle" for="ff-missed"><div><b>I missed logging a fill before this</b><span>Skips this mileage reading so your average stays correct</span></div><span class="switch"><input type="checkbox" id="ff-missed" ${f.missed?"checked":""}><i></i></span></label>
+    </div></details>
+    <div class="btn-row">${ex ? `<button type="button" class="btn danger" data-act="del-fill">Delete</button>` : ""}<button type="submit" class="btn primary" style="flex:1">${ex ? "Save changes" : "Save fill-up"}</button></div>
+  </form>`, () => { updateAuto(); fillPreview(); if (!ex) setTimeout(() => { const o = $("#ff-odo"); o && o.focus({preventScroll:true}); }, 60); });
+}
+function fval(id){ const el = $("#"+id); return el ? pnum(el.value) : null; }
+function updateAuto(){
+  const all = ["price","qty","amount"], miss = all.find(k => !sheet.edited.includes(k));
+  all.forEach(k => { const box = document.querySelector(`.inp[data-f="${k}"]`), tag = document.querySelector(`[data-auto="${k}"]`); if (box) box.classList.toggle("calc", k===miss); if (tag) tag.hidden = k!==miss; });
+  return miss;
+}
+function recalc(){
+  const miss = updateAuto(); const p = fval("ff-price"), q = fval("ff-qty"), a = fval("ff-amount");
+  let r = null;
+  if (miss==="amount" && p && q) r = (p*q).toFixed(2).replace(/\.00$/,"");
+  if (miss==="qty" && p && a) r = (a/p).toFixed(2);
+  if (miss==="price" && q && a) r = (a/q).toFixed(2);
+  const el = $("#ff-"+miss); if (el) el.value = r == null ? "" : r;
+}
+function readFill(){
+  const v = vehById(sheet.vid);
+  let odo = fval("ff-odo");
+  if (sheet.odoMode === "trip") { const last = S.fills.filter(f=>f.vehicleId===sheet.vid).sort((a,b)=>b.odo-a.odo)[0]; odo = (last && odo!=null) ? last.odo + odo : null; }
+  const price = fval("ff-price"), qty = fval("ff-qty"), amount = fval("ff-amount");
+  return { kind:"fill", id: sheet.id || sheet.newId || (sheet.newId = newId("f")), vehicleId: sheet.vid, date: $("#ff-date").value || today(),
+    odo, price, qty, amount, full: true, missed: $("#ff-missed").checked,
+    station: $("#ff-station").value.trim(), note: $("#ff-note").value.trim(), sample: !!(v && v.sample) };
+}
+function fillPreview(){
+  const f = readFill(), v = vehById(sheet.vid), fu = fuelOf(v), box = $("#ff-prev"), warn = $("#ff-warn");
+  const others = S.fills.filter(x => x.vehicleId === sheet.vid && x.id !== f.id);
+  let msgs = [];
+  let dist = "—", mil = "—", ckm = "—";
+  if (ok(f.odo) && f.odo > 0) {
+    const prev = others.filter(x => x.odo < f.odo).sort((a,b)=>b.odo-a.odo)[0];
+    if (prev) dist = fmt(f.odo - prev.odo) + " km";
+    if (others.some(x => x.odo === f.odo)) msgs.push("Another fill-up already has this odometer reading.");
+    if (others.some(x => x.date < f.date && x.odo > f.odo)) msgs.push("This reading is lower than an earlier fill-up. Check the number or the date.");
+    if (prev && f.odo - prev.odo > 3000) msgs.push("That's over 3,000 km since the last entry. If you skipped logging a fill, turn on “I missed logging a fill” under More details.");
+    if (ok(f.qty) && f.qty > 0) {
+      const D = derive(others.concat([Object.assign({}, f)])), d = D.get(f.id);
+      if (d && ok(d.mileage)) mil = fmt(d.mileage,1) + " " + fu.eff; else if (!others.some(x => x.odo < f.odo)) mil = "next fill";
+      if (d && d.delta && ok(f.amount) && !f.missed) ckm = inr(f.amount/d.delta,2);
+    }
+  }
+  if (v && v.tank && ok(f.qty) && f.qty > v.tank * 1.1) msgs.push(`That's more than your ${fmt(v.tank)} ${fu.unit} tank holds.`);
+  box.innerHTML = `<div><span>Since last</span><b>${dist}</b></div><div><span>Mileage</span><b>${mil}</b></div><div><span>Cost / km</span><b>${ckm}</b></div>`;
+  warn.hidden = !msgs.length; warn.textContent = msgs.join(" ");
+}
+async function saveFillForm(){
+  const f = readFill();
+  if (!ok(f.odo) || f.odo <= 0) return focusErr("ff-odo", sheet.odoMode==="trip" ? "Enter the trip km since your last fill-up." : "Enter the odometer reading in km.");
+  if (!ok(f.price) || f.price <= 0 || !ok(f.qty) || f.qty <= 0 || !ok(f.amount) || f.amount <= 0) return focusErr(!ok(f.price)||f.price<=0 ? "ff-price" : !ok(f.amount)||f.amount<=0 ? "ff-amount" : "ff-qty", "Fill in two of price, quantity and amount.");
+  f.odo = Math.round(f.odo*10)/10; f.price = Math.round(f.price*100)/100; f.qty = Math.round(f.qty*1000)/1000; f.amount = Math.round(f.amount*100)/100;
+  const wasEdit = !!sheet.id; closeSheet();
+  await putFill(f);
+  const d = derive(S.fills).get(f.id), fu = fuelOf(vehById(f.vehicleId));
+  if (wasEdit) { toast("Changes saved"); return; }
+  if (d && ok(d.mileage)) {
+    const avg = stats(S.fills.filter(x => x.vehicleId === f.vehicleId), derive(S.fills), false).mileage, diff = ok(avg) && avg ? (d.mileage-avg)/avg*100 : 0;
+    toast("Fill-up saved", null, {pill: fmt(d.mileage,1) + " " + fu.eff, sub: Math.abs(diff) < 1 ? "Right on your average" : fmt(Math.abs(diff),0) + "% " + (diff > 0 ? "better" : "lower") + " than your average"});
+  } else toast("Fill-up saved", null, {sub: "Mileage shows from your next fill-up"});
+}
+function focusErr(id, msg){ const w = $("#ff-warn"); w.hidden = false; w.textContent = msg; const el = $("#"+id); if (el) { el.focus(); el.closest(".inp").style.borderColor = "var(--bad)"; } }
+
+function openVehicle(id){
+  const v = id ? vehById(id) : null;
+  sheet = { type:"veh", id: v ? v.id : null, fuel: v ? v.fuel : "petrol", armed:false };
+  const n = v ? S.fills.filter(f=>f.vehicleId===v.id).length : 0;
+  openSheet(`<div class="grab"></div><div class="sheet-h"><h2>${v ? "Edit vehicle" : "Add vehicle"}</h2><button class="x" data-act="close" aria-label="Close">✕</button></div>
+   <form class="form" id="veh-form" novalidate>${vehicleFields(v || {fuel:"petrol"}, "vf")}
+   ${v && n ? `<p class="hint" style="margin:0">Changing the fuel type keeps all ${n} fill-ups but changes the units they're shown in.</p>` : ""}
+   <div class="warn" id="vf-warn" hidden></div>
+   <div class="btn-row">${v ? `<button type="button" class="btn danger" data-act="del-veh">Delete</button>` : ""}<button type="submit" class="btn primary" style="flex:1">${v ? "Save" : "Add vehicle"}</button></div></form>`,
+   () => { if (!v) $("#vf-name").focus(); });
+}
+function readVeh(p){
+  const name = $("#"+p+"-name").value.trim(), tank = null;
+  const on = document.querySelector(`#${p}-fuel button.on`);
+  return { name, fuel: on ? on.dataset.fuel : "petrol", tank: ok(tank) && tank > 0 ? tank : null };
+}
+
+/* ---------- sample + csv ---------- */
+function rng(seed){ return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+async function loadSample(){
+  const r = rng(42);
+  const cars = [
+    {v:{id:"v_sample_swift", name:"Swift (sample)", fuel:"petrol", sample:true}, odo:31840, price:102.9, mil:16.6, spread:1.6, every:[6,11], km:[260,430], stations:["HP, Andheri East","Indian Oil, Powai","Shell, BKC"]},
+    {v:{id:"v_sample_wagonr", name:"WagonR CNG (sample)", fuel:"cng", sample:true}, odo:58210, price:76.0, mil:26.5, spread:2.2, every:[3,6], km:[170,230], stations:["MGL, Chandivali","MGL, Ghatkopar"]}
+  ];
+  const fills = [];
+  const end = new Date(); end.setDate(end.getDate()-1);
+  cars.forEach(c => {
+    if (!S.vehicles.find(v => v.id === c.v.id)) S.vehicles.push(c.v);
+    const d = new Date(end); d.setMonth(d.getMonth()-7);
+    let odo = c.odo, price = c.price; const pts = [];
+    while (d <= end) {
+      odo += Math.round(c.km[0] + r()*(c.km[1]-c.km[0]));
+      price = Math.round((price + (r()-0.45)*0.6)*100)/100;
+      pts.push({date:ymd(d), odo, price});
+      d.setDate(d.getDate() + c.every[0] + Math.floor(r()*(c.every[1]-c.every[0]+1)));
+    }
+    pts.forEach((pt, i) => {
+      const nextKm = pts[i+1] ? pts[i+1].odo - pt.odo : Math.round((c.km[0]+c.km[1])/2);
+      const mil = c.mil + (r()-0.5)*2*c.spread;
+      let qty = Math.round(nextKm/mil*100)/100, amount = Math.round(qty*pt.price);
+      if (c.v.fuel === "petrol" && r() < .3) { amount = Math.round(amount/100)*100; qty = Math.round(amount/pt.price*100)/100; }
+      fills.push({kind:"fill", id:"f_s_"+c.v.id.slice(10)+"_"+i, vehicleId:c.v.id, date:pt.date, odo:pt.odo, price:pt.price, qty, amount, full:true, missed:false,
+        station:c.stations[Math.floor(r()*c.stations.length)], note: r()<.08 ? "Highway trip" : "", sample:true});
+    });
+  });
+  S.active = "v_sample_swift"; ls.set("tk.active", S.active);
+  toast("Adding sample data…");
+  await putSettings();
+  await bulk(fills, []);
+  toast("Sample data added. Remove it any time from Garage.");
+}
+async function clearSample(){
+  const ids = S.fills.filter(f => f.sample || (vehById(f.vehicleId)||{}).sample).map(f=>f.id);
+  S.vehicles = S.vehicles.filter(v => !v.sample);
+  if (S.active && !vehById(S.active)) S.active = S.vehicles[0] ? S.vehicles[0].id : null;
+  toast("Removing sample data…");
+  await putSettings(); await bulk([], ids);
+  toast("Sample data removed");
+}
+function toCSV(){
+  const D = derive(S.fills);
+  const head = ["Date","Vehicle","Fuel","Odometer km","Price per unit","Quantity","Unit","Amount","Missed previous","Station","Note","Mileage","Mileage unit"];
+  const rows = S.fills.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.odo-b.odo).map(f => { const v = vehById(f.vehicleId)||{}, fu = fuelOf(v), d = D.get(f.id)||{};
+    return [f.date, v.name||"", fu.label, f.odo, f.price, f.qty, fu.unit, f.amount, f.missed?"yes":"no", f.station||"", f.note||"", ok(d.mileage)?d.mileage.toFixed(2):"", fu.eff]; });
+  return [head].concat(rows).map(r => r.map(c => { c = String(c ?? ""); return /[",\n]/.test(c) ? '"' + c.replace(/"/g,'""') + '"' : c; }).join(",")).join("\n");
+}
+async function exportCSV(){
+  const csv = toCSV(), name = "tankful-fuel-log-" + today() + ".csv";
+  if (DL) { try { await DL.save({filename:name, data:csv}); toast("CSV saved"); return; } catch(e){ if (e && e.code === "declined") return; } }
+  sheet = {type:"csv"};
+  openSheet(`<div class="grab"></div><div class="sheet-h"><h2>Your CSV</h2><button class="x" data-act="close" aria-label="Close">✕</button></div>
+    <p class="hint" style="margin-top:0">Copy this and paste it into a spreadsheet or a .csv file.</p><textarea class="csv" id="csv-out" readonly>${esc(csv)}</textarea>
+    <div class="btn-row" style="margin-top:12px"><button class="btn primary block" data-act="copy-csv">Copy CSV</button></div>`);
+}
+function parseCSV(text){
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i=0;i<text.length;i++){ const c = text[i];
+    if (q) { if (c === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true; else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i+1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += c; }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+async function importCSV(text){
+  const rows = parseCSV(text); if (rows.length < 2) { toast("That file has no fill-ups in it."); return; }
+  const h = rows[0].map(x => x.trim().toLowerCase()); const ix = n => h.indexOf(n);
+  if (ix("date") < 0 || ix("odometer km") < 0) { toast("Use a CSV exported from Tankful (needs Date and Odometer km columns)."); return; }
+  const fuelKey = lbl => (Object.entries(FUELS).find(([k,f]) => f.label.toLowerCase() === String(lbl).toLowerCase()) || ["petrol"])[0];
+  const fills = []; let newV = 0;
+  for (const r of rows.slice(1)) {
+    const name = (r[ix("vehicle")] || "My car").trim(); let v = S.vehicles.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (!v) { v = {id:newId("v"), name, fuel:fuelKey(r[ix("fuel")]), tank:null}; S.vehicles.push(v); newV++; }
+    const f = {kind:"fill", id:newId("f"), vehicleId:v.id, date:(r[ix("date")]||"").trim(), odo:pnum(r[ix("odometer km")]), price:pnum(r[ix("price per unit")]),
+      qty:pnum(r[ix("quantity")]), amount:pnum(r[ix("amount")]), full:(r[ix("full tank")]||"yes").trim().toLowerCase() !== "no",
+      missed:(r[ix("missed previous")]||"").trim().toLowerCase() === "yes", station:(r[ix("station")]||"").trim(), note:(r[ix("note")]||"").trim(), sample:false};
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date) || !ok(f.odo)) continue;
+    if (!ok(f.amount) && ok(f.price) && ok(f.qty)) f.amount = Math.round(f.price*f.qty*100)/100;
+    if (!ok(f.qty) && ok(f.price) && ok(f.amount)) f.qty = Math.round(f.amount/f.price*1000)/1000;
+    if (!ok(f.price) && ok(f.qty) && ok(f.amount)) f.price = Math.round(f.amount/f.qty*100)/100;
+    if (!ok(f.amount) || !ok(f.qty)) continue;
+    if (S.fills.some(x => x.vehicleId === v.id && x.odo === f.odo && x.date === f.date)) continue;
+    fills.push(f);
+  }
+  if (!fills.length) { toast("No new fill-ups found in that file."); return; }
+  toast(`Importing ${fills.length} fill-ups…`);
+  if (newV) await putSettings();
+  await bulk(fills, []);
+  toast(`Imported ${fills.length} fill-ups${newV ? " and " + newV + " vehicle" + (newV>1?"s":"") : ""}`);
+}
+
+/* ---------- toast ---------- */
+let toastT = null;
+function toast(msg, action, extra){
+  clearTimeout(toastT);
+  const okIc = '<span class="tk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+  $("#toast-root").innerHTML = `<div class="toast" role="status">${extra ? okIc : ""}<span class="tt"><span class="tm"></span>${extra && extra.sub ? '<small class="ts"></small>' : ""}</span>${extra && extra.pill ? '<span class="tp"></span>' : ""}${action ? `<button data-act="toast-act">${esc(action.label)}</button>` : ""}</div>`;
+  $("#toast-root .tm").textContent = msg;
+  if (extra && extra.sub) $("#toast-root .ts").textContent = extra.sub;
+  if (extra && extra.pill) $("#toast-root .tp").textContent = extra.pill;
+  toastAction = action ? action.fn : null;
+  toastT = setTimeout(() => { $("#toast-root").innerHTML = ""; toastAction = null; }, action || extra ? 5000 : 3200);
+}
+let toastAction = null;
+
+/* ---------- events ---------- */
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-act]"); if (!t) return;
+  const a = t.dataset.act;
+  if (a === "close-bg" && e.target !== t) return;
+  switch (a) {
+    case "close": case "close-bg": closeSheet(); break;
+    case "add-fill": openFill(); break;
+    case "edit-fill": openFill(t.dataset.id); break;
+    case "pick-veh": S.active = t.dataset.id; ls.set("tk.active", S.active); S.rep.key = null; render(); break;
+    case "add-veh": openVehicle(); break;
+    case "edit-veh": openVehicle(t.dataset.id); break;
+    case "pick-fuel": {
+      t.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === t));
+      const u = t.parentElement.id.replace("-fuel","-tank-unit"); const el = document.getElementById(u); if (el) el.textContent = FUELS[t.dataset.fuel].unit; break; }
+    case "onb-save": {
+      const v = readVeh("onb"); if (!v.name) { $("#onb-name").focus(); $("#onb-name").closest(".inp").style.borderColor = "var(--bad)"; return; }
+      v.id = newId("v"); S.vehicles.push(v); S.active = v.id; ls.set("tk.active", v.id); await putSettings(); openFill(); break; }
+    case "sample": await loadSample(); break;
+    case "clear-sample": await clearSample(); break;
+    case "export": await exportCSV(); break;
+    case "import": $("#csv-file").click(); break;
+    case "copy-csv": { const ta = $("#csv-out"); try { await navigator.clipboard.writeText(ta.value); toast("CSV copied"); } catch(err){ ta.focus(); ta.select(); toast("Selected. Press Ctrl+C or ⌘C to copy."); } break; }
+    case "ff-veh": {
+      sheet.vid = t.dataset.id; t.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b===t));
+      const fu = fuelOf(vehById(sheet.vid)); $("#ff-unit").textContent = fu.unit; $("#ff-price-u").textContent = "/" + fu.unit; $("#ff-price").placeholder = fu.priceHint;
+      const lastF = S.fills.filter(f=>f.vehicleId===sheet.vid).sort((x,y)=>y.odo-x.odo)[0];
+      $("#ff-odo-hint").textContent = lastF ? `Last reading ${fmt(lastF.odo)} km on ${pd(lastF.date).getDate()} ${MON[pd(lastF.date).getMonth()]}` : "Type the total km shown on your dashboard";
+      if (!sheet.id && lastF && !$("#ff-price").value) $("#ff-price").value = lastF.price;
+      recalc(); fillPreview(); break; }
+    case "odo-mode": {
+      sheet.odoMode = t.dataset.m; t.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b===t));
+      $("#ff-odo-lab").textContent = sheet.odoMode === "trip" ? "Trip km" : "Odometer"; $("#ff-odo").value = ""; $("#ff-odo").placeholder = sheet.odoMode === "trip" ? "km since last fill" : "e.g. 45210";
+      const hasPrev = S.fills.some(f=>f.vehicleId===sheet.vid);
+      if (sheet.odoMode === "trip" && !hasPrev) $("#ff-odo-hint").textContent = "Trip mode needs one earlier fill-up with an odometer reading.";
+      $("#ff-odo").focus(); fillPreview(); break; }
+    case "quick-amt": {
+      $("#ff-amount").value = t.dataset.a; sheet.edited = ["amount"].concat(sheet.edited.filter(k => k !== "amount")).slice(0,2);
+      if (!sheet.edited.includes("price") && fval("ff-price")) sheet.edited = ["amount","price"];
+      recalc(); fillPreview(); break; }
+    case "del-fill": {
+      if (!t.classList.contains("armed")) { t.classList.add("armed"); t.textContent = "Tap again to delete"; return; }
+      const f = S.fills.find(x => x.id === sheet.id); closeSheet(); await delFill(f.id);
+      toast("Fill-up deleted", {label:"Undo", fn: () => putFill(f)}); break; }
+    case "del-veh": {
+      const v = vehById(sheet.id), ids = S.fills.filter(f=>f.vehicleId===v.id).map(f=>f.id);
+      if (!t.classList.contains("armed")) { t.classList.add("armed"); t.textContent = ids.length ? `Delete with ${ids.length} fill-ups?` : "Tap again to delete"; return; }
+      closeSheet(); S.vehicles = S.vehicles.filter(x => x.id !== v.id); if (S.active === v.id) S.active = S.vehicles[0] ? S.vehicles[0].id : null;
+      await putSettings(); await bulk([], ids); toast(`${v.name} deleted`); break; }
+    case "toast-act": { const fn = toastAction; $("#toast-root").innerHTML = ""; toastAction = null; fn && fn(); break; }
+    case "rep-type": S.rep.type = t.dataset.t; ls.set("tk.reptype", S.rep.type); S.rep.key = null; render(); break;
+    case "rep-step": S.rep.key = pshift(S.rep.key, S.rep.type, +t.dataset.n); render(); break;
+    case "rep-pick": S.rep.key = t.dataset.key; render(); break;
+    case "home-month": case "jump-month": S.rep.type = "month"; S.rep.key = t.dataset.key; ls.set("tk.reptype","month"); if (location.hash !== "#reports") location.hash = "reports"; else render(); window.scrollTo({top:0}); break;
+    case "jump-year": S.rep.type = "year"; S.rep.key = t.dataset.key; ls.set("tk.reptype","year"); render(); window.scrollTo({top:0}); break;
+    case "goto-month": S.rep.type = "month"; S.rep.key = null; ls.set("tk.reptype","month"); break;
+  }
+});
+document.addEventListener("input", e => {
+  const id = e.target.id;
+  if (id === "hist-q") { S.q = e.target.value; const pos = e.target.selectionStart; render(); const el = $("#hist-q"); el.focus(); el.setSelectionRange(pos,pos); return; }
+  if (sheet && sheet.type === "fill") {
+    const k = {"ff-price":"price","ff-qty":"qty","ff-amount":"amount"}[id];
+    if (k) { sheet.edited = [k].concat(sheet.edited.filter(x => x !== k)).slice(0,2); recalc(); }
+    const box = e.target.closest(".inp"); if (box) box.style.borderColor = "";
+    fillPreview();
+  }
+});
+document.addEventListener("change", e => {
+  if (sheet && sheet.type === "fill" && ["ff-full","ff-missed","ff-date"].includes(e.target.id)) fillPreview();
+});
+document.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (e.target.id === "fill-form") await saveFillForm();
+  if (e.target.id === "veh-form") {
+    const v = readVeh("vf"); if (!v.name) { const w = $("#vf-warn"); w.hidden = false; w.textContent = "Give the vehicle a name."; $("#vf-name").focus(); return; }
+    if (sheet.id) { const ex = vehById(sheet.id); Object.assign(ex, v); } else { v.id = newId("v"); S.vehicles.push(v); S.active = v.id; ls.set("tk.active", v.id); }
+    const added = !sheet.id; closeSheet(); await putSettings(); toast(added ? `${v.name} added` : "Vehicle saved");
+  }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && sheet) closeSheet(); });
+$("#csv-file").addEventListener("change", e => { const file = e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = () => importCSV(String(r.result)); r.readAsText(file); e.target.value = ""; });
+let rzT; window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(() => { if (!sheet) render(); }, 150); });
+window.addEventListener("hashchange", () => { render(); window.scrollTo({top:0}); });
+
+boot();
+})();
+</script>
+
+</body></html>

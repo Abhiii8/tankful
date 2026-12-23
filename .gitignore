@@ -6,8 +6,10 @@ node_modules/
 # Expo
 .expo/
 dist/
+dist.zip
 web-build/
 expo-env.d.ts
+server/config.php
 
 # Native
 .kotlin/
